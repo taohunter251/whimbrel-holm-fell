@@ -86,3 +86,9 @@ _VPS = list(ACTIVE_PLAN.steps)
 assert _VPS[5].rewrites and not _VPS[5].patch and _VPS[5].rewrites[0][1] == 'max' and _VP not in _VPS[5].nudge
 _VPS[5] = _replace(_VPS[5], nudge=_VPS[5].nudge + _VP)
 ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_VPS))
+
+
+_LE = list(ACTIVE_PLAN.steps)
+assert len(_LE) == 14 and _LE[9].gate_views == 2 and not _LE[9].patch and _LE[5].rewrites[0][1] == 'max'
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, full=tuple(_LE), steps=tuple(_LE[:6]) + (
+    _replace(_LE[9], rewrites=(("gpt-6.3-astra", "high"),), fallback=None, patch=True),) * 8)
