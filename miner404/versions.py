@@ -90,5 +90,22 @@ ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_VPS))
 
 _LE = list(ACTIVE_PLAN.steps)
 assert len(_LE) == 14 and _LE[9].gate_views == 2 and not _LE[9].patch and _LE[5].rewrites[0][1] == 'max'
-ACTIVE_PLAN = _replace(ACTIVE_PLAN, full=tuple(_LE), steps=tuple(_LE[:6]) + (
-    _replace(_LE[9], rewrites=(("gpt-6.3-astra", "high"),), fallback=None, patch=True),) * 8)
+_PARTS = (" Before anything else, compare the reference photo with the current model part by part and find what a viewer would see"
+          " as wrong at first glance. Fix these, the ones that cover the most of the picture first: a part the photo shows that the"
+          " model lacks or only hints at with a stub or a plain block; a part whose colour or material plainly differs from the"
+          " photo; a part with the wrong shape or size, or in the wrong place; a plain surface where the photo shows a pattern, a"
+          " print or relief. Finish the two or three biggest of them completely, with real geometry where the photo shows depth,"
+          " instead of many tiny touches. Do not add a part the photo does not show. Keep the pose, the overall proportions and"
+          " every part that already matches as they are.")
+_PARTSTEP = (" This is the parts step. Go over the photo from top to bottom and list every part it shows, the small ones too: knobs,"
+             " buttons, screws, straps, handles, feet, trims, seams, leaves, stones and the like. Compare that list with the current"
+             " model and put all of these right in this one reply: every small part that is missing, built as real geometry at its"
+             " place, size and colour; every middle-sized part that is missing or only hinted at; every part that is plainly too"
+             " large or too small, brought to its size in the photo; every part whose colour or material differs from the photo;"
+             " every plain surface where the photo shows a pattern, a print or a texture. Many small missing parts together are as"
+             " visible as one large one, so do not stop after the first few: write repeated ones with short loops and shared"
+             " helpers to keep the edit compact. Do not add a part the photo does not show. Keep the pose, the overall proportions"
+             " and every part that already matches as they are.")
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, full=tuple(_LE), steps=tuple(_LE[:5]) + (
+    _replace(_LE[9], rewrites=(("gpt-6.3-astra", "high"),), fallback=None, patch=True, nudge=_PARTS),) + (
+    _replace(_LE[9], rewrites=(("gpt-6.3-astra", "high"),), fallback=None, patch=True, nudge=_PARTSTEP),) * 8)
